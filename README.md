@@ -286,7 +286,10 @@ environment variables. The publish task must also be wired into the Gradle relea
   * `ref_to_release` (default: `''`): Branch or commit to release
   * `java_version` (default: `17`)
   * `release_args` (default: `release`)
-- **Secrets**: `SONATYPE_USERNAME`, `SONATYPE_PASSWORD`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`
+- **Secrets**: `SONATYPE_USERNAME`, `SONATYPE_PASSWORD`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`.
+  Optional: `GRADLE_PUBLISH_KEY`, `GRADLE_PUBLISH_SECRET` — [Gradle Plugin Portal](https://plugins.gradle.org/docs/publish-plugin)
+  API key/secret, exposed to the Gradle build as environment variables of the same name (read automatically by
+  the `com.gradle.plugin-publish` plugin's `publishPlugins` task). Only needed when releasing a Gradle plugin.
 - **Permissions**: `contents: write`
 
 **Required configuration in the calling project**:
@@ -356,6 +359,8 @@ jobs:
       SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      # GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}        # only when publishing a Gradle plugin
+      # GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}  # only when publishing a Gradle plugin
 ```
 
 </details>

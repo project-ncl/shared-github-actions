@@ -37,6 +37,12 @@ on:
         required: true
       GPG_PASSPHRASE:
         required: true
+      # Gradle Plugin Portal credentials, only needed when releasing a Gradle plugin
+      # https://plugins.gradle.org/docs/publish-plugin
+      GRADLE_PUBLISH_KEY:
+        required: false
+      GRADLE_PUBLISH_SECRET:
+        required: false
 
 # cancel in-progress runs of the same workflow
 # to avoid unnecessary runs when multiple commits pushed
@@ -112,6 +118,8 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           GPG_SIGNING_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_SIGNING_PASSWORD: ${{ secrets.GPG_PASSPHRASE }}
+          GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
         run: |
           # shellcheck disable=SC2086
           ./gradlew ${INPUTS_RELEASE_ARGS} ${INPUTS_ADDITIONAL_RELEASE_ARGS}
