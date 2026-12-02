@@ -574,9 +574,19 @@ Also has a `TAGS` property to associate Mend scan run with some data (e.g. branc
 
 ## Dependabot
 
-A sample dependabot file in `.github/dependabot.yml` is available that is both used in this repository and may be copied to other ProjectNCL repositories.
+A sample dependabot file in `.github/dependabot.yml` is available that is both used in this repository and may be copied to other ProjectNCL repositories. It configures the `github-actions` ecosystem, including one group (`shared-github-actions`) so that a release of this repository produces a single PR per consumer repository.
 
-**NOTE** - the developer must uncomment the appropriate package ecosystem when copying the file.
+Package ecosystems are separate fragment files next to it: `.github/dependabot-maven.yml`, `.github/dependabot-gradle.yml` and `.github/dependabot-sbt.yml`. Dependabot does not read them. Each is a complete `version: 2` file with a single `updates` item. To use one in a new repository, either copy its item under `updates:` in the repository's `dependabot.yml`, or merge the files (`yq` v4, mikefarah):
+
+```sh
+yq ea '. as $i ireduce ({}; . *+ $i)' .github/dependabot.yml .github/dependabot-maven.yml > /path/to/repo/.github/dependabot.yml
+```
+
+The commented-out ecosystem blocks in `dependabot.yml` can still be uncommented by hand instead.
+
+`dependabot-maven.yml` also ignores `semver-major` updates of the four Quarkus BOM and Maven plugin coordinates (`io.quarkus.platform:*` and `io.quarkus:*`), to stay on Quarkus 3.x until we migrate. Minor, patch and security updates still flow.
+
+Existing repositories are updated with `sync-dependabot.sh` in [`dev-tooling`](https://github.com/project-ncl/dev-tooling). It merges the managed content into each repository's own `dependabot.yml` (or `.yaml`): it adds the `groups`, `cooldown` and `ignore` items, never adds or removes `updates` entries (except a missing `github-actions` entry), and never edits existing `ignore` items. A repository opts out of an ecosystem by adding a comment to its `dependabot.yml`, for example `# shared-sync: skip maven`. This skips the whole ecosystem, including its cooldown. Skipping a single key is not supported.
 
 ## GitHub Releases
 A sample `.github/release.yml` configuration file from the [GitHub documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes#configuring-automatically-generated-release-notes) has been added that may be copied to other ProjectNCL repositories.
