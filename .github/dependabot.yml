@@ -2,6 +2,11 @@
 # package ecosystems to update and where the package manifests are located.
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+#
+# Per-ecosystem fragments live next to this file: dependabot-maven.yml, dependabot-gradle.yml
+# and dependabot-sbt.yml. They are merged into existing repos by dev-tooling/sync-dependabot.sh
+# (see README "Dependabot"). The commented blocks below are a copy-by-hand convenience; if you
+# change a fragment's cooldown, mirror it here by hand.
 version: 2
 updates:
   #
@@ -19,8 +24,8 @@ updates:
   #     # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown-
   #     exclude:
   #       - "org.jboss.da:*"
-  #       - "org.jboss.pnc*:*"        # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
-  #       - "org.commonjava*:*"       # match org.commonjava:xyz and org.commonjava.group:xyz
+  #       - "org.jboss.pnc*:*"  # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
+  #       - "org.commonjava*:*" # match org.commonjava:xyz and org.commonjava.group:xyz
   # - package-ecosystem: "sbt"
   #   directory: "/" # Location of package manifests
   #   schedule:
@@ -33,8 +38,8 @@ updates:
   #     # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown-
   #     exclude:
   #       - "org.jboss.da:*"
-  #       - "org.jboss.pnc*:*"        # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
-  #       - "org.commonjava*:*"       # match org.commonjava:xyz and org.commonjava.group:xyz
+  #       - "org.jboss.pnc*:*"  # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
+  #       - "org.commonjava*:*" # match org.commonjava:xyz and org.commonjava.group:xyz
   # - package-ecosystem: "maven"
   #   directory: "/" # Location of package manifests
   #   schedule:
@@ -47,8 +52,8 @@ updates:
   #     # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown-
   #     exclude:
   #       - "org.jboss.da:*"
-  #       - "org.jboss.pnc*:*"        # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
-  #       - "org.commonjava*:*"       # match org.commonjava:xyz and org.commonjava.group:xyz
+  #       - "org.jboss.pnc*:*"  # match org.jboss.pnc:xyz and org.jboss.pnc.group:xyz
+  #       - "org.commonjava*:*" # match org.commonjava:xyz and org.commonjava.group:xyz
 
   - package-ecosystem: "github-actions" # Also update Github actions
     directory: "/"
@@ -63,3 +68,10 @@ updates:
       # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown-
       exclude:
         - "project-ncl/shared-github-actions/*"
+    # One PR for all shared-github-actions bumps (workflows + composite actions).
+    # A repo with a maintenance branch should duplicate this entry with `target-branch`;
+    # the sync keeps both entries in step.
+    groups:
+      shared-github-actions:
+        patterns:
+          - "project-ncl/shared-github-actions/*"
