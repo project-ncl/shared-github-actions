@@ -109,6 +109,24 @@ runs:
         mkdir -p ~/.mend/logs
 
         if [ -f sast-results.sarif ]; then
+          if command -v jq >/dev/null 2>&1; then
+            echo "Deduplicating potential duplicate postquantum SARIF rules..."
+            if jq '
+              .runs |= map(
+                if (.tool?.driver?.rules | type) == "array" then
+                  .tool.driver.rules |= unique_by(.id)
+                else . end
+              )
+            ' sast-results.sarif > sast-clean.sarif; then
+              mv sast-clean.sarif sast-results.sarif
+            else
+              echo "Warning: jq deduplication failed, using original sarif file"
+              rm -f sast-clean.sarif
+            fi
+          else
+            echo "Warning: jq is not found, skipping deduplication"
+          fi
+
           cp sast-results.sarif ~/.mend/logs/
           echo "has_results=true" >> "$GITHUB_OUTPUT"
         else
