@@ -8,6 +8,13 @@ name: Update Jib Base Image
 
 on:
   workflow_call:
+    secrets:
+      PNC_APP_CLIENT_ID:
+        description: 'GitHub App client ID for pnc-pr-automation'
+        required: true
+      PNC_APP_PRIVATE_KEY:
+        description: 'GitHub App private key PEM'
+        required: true
 
 # cancel in-progress runs of the same workflow
 # to avoid unnecessary runs when multiple commits pushed
@@ -21,8 +28,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -95,11 +101,22 @@ jobs:
 
           echo "Updated pom.xml with new version and digest"
 
+      - name: Generate GitHub App token
+        id: app-token
+        if: steps.check-image.outputs.update_needed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.PNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Create Pull Request
         if: steps.check-image.outputs.update_needed == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
           commit-message: |
             Update Jib base image to ${{ steps.check-image.outputs.new_version }}
 
@@ -125,7 +142,7 @@ jobs:
 
             ${{ steps.check-image.outputs.version_changed == 'true' && '**Version Update**: This update includes a new version of the base image, which may include significant updates, security patches, and bug fixes.' || '**Digest Update**: This update only changes the digest for the same version, typically indicating security patches or minor OS updates.' }}
 
-            This is an automated PR created by the Update Jib Base Image workflow.
+            ${{ github.event_name == 'workflow_dispatch' && format('Opened by a manual run started by @{0}.', github.actor) || 'Opened by the weekly scheduled run.' }}
           labels: |
             dependencies
             automated

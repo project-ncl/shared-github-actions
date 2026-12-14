@@ -495,30 +495,37 @@ jobs:
 ## Jib Image Updater (`maven-jib-image-updater.yml`)
 
 This workflow looks inside your root pom.xml for property
-`quarkus.jib.base-jvm-image` with format `<image>:<version@<digest>` and
-creates a PR to update it to the latest image if available
+`quarkus.jib.base-jvm-image` with format `<image>:<version>@<digest>` and
+creates a PR to update it to the latest image if available.
 
 This workflow can then be added to individual repositories and run as a
-cronjob to check for new versions of images
+cronjob to check for new versions of images.
 
-```
-name: Update Jib image
+- **Tasks**: Check for updated Jib base JVM container image tags/digests and open/update a PR.
+- **Secrets**:
+  * `PNC_APP_CLIENT_ID` (**required**): GitHub App client ID for `pnc-pr-automation`.
+  * `PNC_APP_PRIVATE_KEY` (**required**): GitHub App private key PEM for `pnc-pr-automation`.
+- **Permissions**: `contents: read`
+
+```yaml
+name: Update Jib Base Image
+
 on:
   schedule:
     # Run weekly on Mondays at 9:00 AM UTC
     - cron: '0 9 * * 1'
-  workflow_dispatch: # Manual trigger
+  workflow_dispatch: # Allow manual trigger
 
-permissions:
-  contents: write
-  pull-requests: write
-...
+permissions: {}
+
 jobs:
-    update-jib-image:
-      permissions:
-        contents: write
-        pull-requests: write
-      uses: project-ncl/shared-github-actions/.github/workflows/maven-jib-image-updater.yml@<sha> # v0.0.19
+  update-jib-image:
+    permissions:
+      contents: read
+    uses: project-ncl/shared-github-actions/.github/workflows/maven-jib-image-updater.yml@<sha> # <tag>
+    secrets:
+      PNC_APP_CLIENT_ID: ${{ secrets.PNC_APP_CLIENT_ID }}
+      PNC_APP_PRIVATE_KEY: ${{ secrets.PNC_APP_PRIVATE_KEY }}
 ```
 
 
