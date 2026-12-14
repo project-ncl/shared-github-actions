@@ -99,6 +99,9 @@ runs:
         TAGS_ARG=(${TAGS:+--tags "$TAGS"})
 
         export MEND_SAST_PATH_EXCLUSIONS="$SAST_EXCLUDES"
+        # temp: disable the Mend Quantum Safe detector (result has duplicate properties)
+        # todo: remove
+        export MEND_SAST_QUANTUM_SAFE_LANGS=none
 
         mend code -r --formats sarif --filename sast-results --non-interactive --scope "$MEND_SCOPE" "${TAGS_ARG[@]}" || SCAN_EXIT=$?
         SCAN_EXIT=${SCAN_EXIT:-0}
