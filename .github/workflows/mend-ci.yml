@@ -127,7 +127,7 @@ jobs:
             return check.id;
 
       - name: Run Mend CLI scan
-        uses: project-ncl/shared-github-actions/.github/actions/mend@6ec64de62fe70e62edaab40d7e3d170f221aa2b2 # main
+        uses: project-ncl/shared-github-actions/.github/actions/mend@fdb1cca052bd9378c4207921f86a86bee651e205 # main
         with:
           PROJECT_NAME: ${{ github.event.repository.name }}
           TAGS: >-
