@@ -369,7 +369,10 @@ jobs:
 
 Workflow for deploying snapshot versions to Sonatype Nexus, similar to its Maven counterpart. Gated to the upstream repo so forks don't attempt to publish.
 
-The workflow writes `~/.sbt/.credentials` for SBT to authenticate against the snapshot repository.
+The workflow writes `~/.sbt/.credentials` (mode 600) for SBT to authenticate against the snapshot repository, and always
+removes it again in a final `if: always()` step. This matters because `actions/setup-java` with `cache: sbt` archives the
+whole `~/.sbt` directory when the job ends successfully, and a cache entry written on the default branch can be restored by
+any later run, pull requests included.
 
 ## SBT Release (`sbt-release.yml`)
 
@@ -379,10 +382,11 @@ Workflow for releasing an SBT project to Maven Central (Sonatype Central Portal)
 [`sbt-release`](https://github.com/sbt/sbt-release) and [`sbt-pgp`](https://github.com/sbt/sbt-pgp), with the version
 in `version.sbt` (the file updated by `sbt-release`).
 
-- **Tasks**: Checkout code, configure Git, set up Java (importing the GPG key) and SBT, configure the resolvers and
-  `~/.sbt/.credentials` for `central.sonatype.com`, set HTTPS token on `origin`, run `sbt "release with-defaults"`
-  (which, with the release process below, commits the release version, tags it, publishes the signed artifacts to the
-  Central Portal, commits the next snapshot version, and pushes everything), then creates the GitHub Release.
+- **Tasks**: Checkout code, configure Git, set up Java (importing the GPG key, restoring but never saving the
+  dependency cache) and SBT, configure the resolvers and `~/.sbt/.credentials` (mode 600) for `central.sonatype.com`, set
+  HTTPS token on `origin`, run `sbt "release with-defaults"` (which, with the release process below, commits the release
+  version, tags it, publishes the signed artifacts to the Central Portal, commits the next snapshot version, and pushes
+  everything), remove `~/.sbt/.credentials` again, then creates the GitHub Release.
 - **Inputs**: The following inputs are available to be overridden
   * `project_name` (required): Name in `<organisation>/<project_name>` format, the job only runs in that repository
   * `ref_to_release` (default: `''`): Branch to release (a branch, so that `sbt-release` can push to it)
@@ -575,6 +579,9 @@ Sets up Node.js, sets up NPM, and runs build command.
 ## SBT Build (`sbt-build/action.yml`)
 
 Sets up Java, sets up SBT, and runs build command.
+
+The optional `cache_read_only` input (default `"false"`) restores the dependency cache without saving it. Pass `"true"`
+from any job that holds publishing credentials.
 
 ## Mend (`mend/action.yml`)
 

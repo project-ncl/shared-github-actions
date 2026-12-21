@@ -96,6 +96,8 @@ jobs:
         java-version: '${{ inputs.java_version }}'
         distribution: 'temurin'
         cache: maven
+        # restore only: this job holds publishing credentials, so it must never write the shared cache
+        cache-read-only: true
         server-id: central-publisher    # Matches the ID in your pom's distributionManagement
         server-username-env-var: MAVEN_USERNAME # Env variable name
         server-password-env-var: MAVEN_PASSWORD # env var secret

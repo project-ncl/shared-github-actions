@@ -96,6 +96,8 @@ jobs:
           java-version: "${{ inputs.java_version }}"
           distribution: "temurin"
           cache: sbt
+          # restore only: this job holds publishing credentials, so it must never write the shared cache
+          cache-read-only: true
           # imports the key into the gpg keyring, used by sbt-pgp
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
 
@@ -111,11 +113,14 @@ jobs:
         run: |
           mkdir -p "$HOME/.sbt/1.0"
           printf '%s\n' "$RESOLVERS" > "$HOME/.sbt/1.0/resolvers.sbt"
-          printf '%s\n' \
-          "realm=Sonatype Nexus Repository Manager" \
-          "host=central.sonatype.com" \
-          "user=$SONATYPE_USERNAME" \
-          "password=$SONATYPE_PASSWORD" > "$HOME/.sbt/.credentials"
+          (
+            umask 077
+            printf '%s\n' \
+            "realm=Sonatype Nexus Repository Manager" \
+            "host=central.sonatype.com" \
+            "user=$SONATYPE_USERNAME" \
+            "password=$SONATYPE_PASSWORD" > "$HOME/.sbt/.credentials"
+          )
 
       - name: Set git remote to HTTPS token URL
         run: git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
@@ -143,6 +148,12 @@ jobs:
             RELEASE_ARGS="${RELEASE_ARGS} ${ADDITIONAL_RELEASE_ARGS}"
           fi
           sbt -v -Dfile.encoding=UTF8 "release ${RELEASE_ARGS}" < /dev/null
+
+      # Defence in depth next to cache-read-only above: ~/.sbt is a cached directory, so never leave the file behind
+      - name: Remove Sonatype credentials
+        if: always()
+        shell: bash
+        run: rm -f "$HOME/.sbt/.credentials"
 
       - name: Create the GH Release
         run: |

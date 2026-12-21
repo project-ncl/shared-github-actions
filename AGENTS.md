@@ -1,6 +1,7 @@
 # AGENTS.md
 
-This repository contains **no application code**. It is a library of reusable
+This repository contains **no application code** (apart from one small guard script,
+`.github/scripts/check-credential-caching.py`). It is a library of reusable
 GitHub Actions — composite actions and `workflow_call` reusable workflows — that
 ProjectNCL (PNC) repositories consume via `uses:`. "Building" here means editing
 and validating YAML; there is nothing to compile or run locally.
@@ -13,9 +14,12 @@ and anything that could not be run:
 ```sh
 actionlint
 zizmor .github/
+python3 .github/scripts/check-credential-caching.py
 ```
 
-CI runs both via `validate-gh-action.yml` (triggered on PRs by `private-validate.yml`).
+CI runs `actionlint` and `zizmor` on PRs via `validate-gh-action.yml` (triggered by `private-validate.yml`).
+The credential guard is not wired into CI yet: it fails until `sbt-snapshot.yml` is re-pinned to an `sbt-build` that
+has `cache_read_only` (NCLSUP-1851, follow-up PR). Until then run it locally.
 If either tool is not installed locally, say so rather than skipping.
 
 ## Before changing
@@ -45,6 +49,11 @@ Rules that linters cannot catch:
 
 ## Boundaries
 
+- Never leave a credential file where a cache step archives it. A workflow that writes `~/.sbt/.credentials`,
+  `~/.npmrc`, `~/.netrc`, `~/.docker/config.json`, `~/.gradle/gradle.properties` or `~/.m2/settings.xml` must remove it
+  in an `if: always()` step, and a job that publishes must set `cache-read-only: true` (`cache_read_only: "true"` for
+  `sbt-build`). `actions/setup-java` archives whole directories (`~/.sbt`, `~/.m2/repository`, `~/.gradle/caches`) in its
+  post step, and the cache is saved after the last step. `.github/scripts/check-credential-caching.py` enforces this.
 - Do not broaden `permissions` beyond what the workflow needs.
 - Do not suppress zizmor or actionlint findings.
 - Do not hand-edit the README TOC block.
