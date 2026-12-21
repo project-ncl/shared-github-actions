@@ -88,9 +88,19 @@ jobs:
           SNAPSHOT_DEPLOY_COMMAND: ${{ inputs.snapshot_deploy_command }}
         run: |
           mkdir -p "$HOME/.sbt"
-          printf '%s\n' \
-          "realm=$SNAPSHOT_REALM" \
-          "host=$SNAPSHOT_HOST" \
-          "user=$SNAPSHOT_USER" \
-          "password=$SNAPSHOT_PASSWORD" > "$HOME/.sbt/.credentials"
+          (
+            umask 077
+            printf '%s\n' \
+            "realm=$SNAPSHOT_REALM" \
+            "host=$SNAPSHOT_HOST" \
+            "user=$SNAPSHOT_USER" \
+            "password=$SNAPSHOT_PASSWORD" > "$HOME/.sbt/.credentials"
+          )
           bash -c "$SNAPSHOT_DEPLOY_COMMAND" < /dev/null
+
+      # ~/.sbt is archived by the post step of actions/setup-java (cache: sbt) when the job succeeds, so the
+      # credentials must not survive the job. Keep this step last and keep `if: always()`.
+      - name: Remove publishing credentials
+        if: always()
+        shell: bash
+        run: rm -f "$HOME/.sbt/.credentials"

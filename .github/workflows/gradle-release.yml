@@ -82,7 +82,7 @@ jobs:
         with:
           java-version: '${{ inputs.java_version }}'
           distribution: 'temurin'
-          cache: gradle
+          # No `cache: gradle` here: setup-gradle below owns the Gradle cache, and the two must not be combined
           # Some Gradle projects read ~/.m2/settings.xml for Central credentials
           server-id: central-publisher
           server-username-env-var: MAVEN_USERNAME
@@ -94,6 +94,8 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: 'wrapper'
+          # restore only: this job holds publishing credentials, so it must never write the shared cache
+          cache-read-only: true
 
       - name: Set git remote to HTTPS token URL
         # gradle-release-plugin pushes commits and tags during ./gradlew release.
