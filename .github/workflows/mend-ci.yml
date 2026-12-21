@@ -111,7 +111,7 @@ jobs:
       - name: Create in-progress check-run
         if: inputs.pr_feedback
         id: check
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # 9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HEAD_SHA: ${{ steps.metadata.outputs.pr_sha }}
         with:
@@ -233,7 +233,7 @@ jobs:
 
       - name: Update check-run
         if: ${{ !cancelled() && inputs.pr_feedback }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # 9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           CHECK_ID: ${{ steps.check.outputs.result }}
           SUMMARY_OVERALL: ${{ steps.summary.outputs.overall }}
@@ -255,7 +255,7 @@ jobs:
 
       - name: Post or update PR comment
         if: ${{ !cancelled() && inputs.pr_feedback }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # 9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
           SUMMARY_FULL: ${{ steps.summary.outputs.summary }}
