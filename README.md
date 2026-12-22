@@ -129,6 +129,8 @@ To exclude configurations from the SCA scan, specify `SCA_EXCLUDE_CONFIGURATIONS
 
 `project_name` **must** be set by the caller (format: <organisation>/<project_name>).
 
+When calling this workflow from a `workflow_run` trigger, the calling job **must** set `cache-mode: none` (the Mend scan does not use the Actions cache). `workflow_run` is a low-trust trigger for the cache, and actionlint (`cache-call-unrestricted`) rejects a reusable workflow call that has no explicit cache limit.
+
 <details>
 <summary>Example of push to main and cronjob usage</summary>
 
@@ -216,6 +218,7 @@ concurrency:
 jobs:
   scan:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    cache-mode: none
     uses: project-ncl/shared-github-actions/.github/workflows/mend-ci.yml@<sha>
     with:
       SCA: true
