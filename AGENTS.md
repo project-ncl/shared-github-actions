@@ -17,9 +17,9 @@ zizmor .github/
 python3 .github/scripts/check-credential-caching.py
 ```
 
-CI runs `actionlint` and `zizmor` on PRs via `validate-gh-action.yml` (triggered by `private-validate.yml`).
-The credential guard is not wired into CI yet: it fails until `sbt-snapshot.yml` is re-pinned to an `sbt-build` that
-has `cache_read_only` (NCLSUP-1851, follow-up PR). Until then run it locally.
+CI runs `actionlint` and `zizmor` on PRs via `validate-gh-action.yml`, and the credential guard directly, all
+triggered by `private-validate.yml`. The guard is a heuristic tripwire (a regex over known credential paths), not proof
+that no credential reaches a cache.
 If either tool is not installed locally, say so rather than skipping.
 
 ## Before changing
