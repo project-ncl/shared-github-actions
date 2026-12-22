@@ -612,7 +612,8 @@ A sample `.github/release.yml` configuration file from the [GitHub documentation
 
 ## GitHub Action validations
 We use (zizmor)[https://docs.zizmor.sh/] and
-[actionlint](https://github.com/rhysd/actionlint) to validate that our GitHub
+[actionlint](https://github.com/kjanat/actionlint), a maintained fork of
+[rhysd/actionlint](https://github.com/rhysd/actionlint) that supports the `$/` syntax, to validate that our GitHub
 Actions are secure.
 
 One of the requirements is to explicitly define a permissions key to specify
