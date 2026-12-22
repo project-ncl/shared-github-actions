@@ -40,6 +40,12 @@ If either tool is not installed locally, say so rather than skipping.
 zizmor enforces SHA pinning, explicit `permissions`, `persist-credentials: false`,
 and input injection safety. Do not work around findings or suppress them to make CI pass.
 
+- **Reference this repository's own actions and workflows with `$/`** (for example `uses: $/.github/actions/sbt-build`),
+  never with `project-ncl/shared-github-actions/...@<sha>` or `./`. `$/` resolves to the repository of the file it
+  appears in, at the commit that is running, so a consumer's single pin on the reusable workflow also fixes every
+  internal reference. It takes no `@ref`. Linting needs `kjanat/actionlint` (see `validate-gh-action.yml`): rhysd's
+  actionlint rejects `$/`.
+
 Rules that linters cannot catch:
 
 - **Inject inputs via env vars.** Never interpolate `${{ inputs.* }}` directly into a `run:` shell. Pass through an `env:` key and reference the env var in the script. Env var names vary per action — check the existing file.

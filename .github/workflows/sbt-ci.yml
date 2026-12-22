@@ -51,7 +51,7 @@ jobs:
           fetch-depth: ${{ inputs.fetch_all_commits == true && '0' || '1' }}
           persist-credentials: false
 
-      - uses: project-ncl/shared-github-actions/.github/actions/sbt-build@0c04d8dc1dd92e100c293013d9efbd15829e7fa1 # main
+      - uses: $/.github/actions/sbt-build
         with:
           java_version: ${{ inputs.java_version }}
           resolvers: ${{ inputs.resolvers }}

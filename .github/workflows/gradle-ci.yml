@@ -67,7 +67,7 @@ jobs:
           PRE_BUILD_SCRIPT: ${{ inputs.pre_build_script }}
         run: bash -c "${PRE_BUILD_SCRIPT}"
 
-      - uses: project-ncl/shared-github-actions/.github/actions/gradle-build@fdb1cca052bd9378c4207921f86a86bee651e205 # v0.0.29
+      - uses: $/.github/actions/gradle-build
         with:
           java_version: ${{ inputs.java_version }}
           gradle_version: ${{ inputs.gradle_version }}
