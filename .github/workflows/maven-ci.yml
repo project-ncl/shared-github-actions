@@ -91,7 +91,7 @@ jobs:
             disown
           done
 
-      - uses: project-ncl/shared-github-actions/.github/actions/maven-build@fdb1cca052bd9378c4207921f86a86bee651e205 # v0.0.29
+      - uses: $/.github/actions/maven-build
         with:
           java_version: ${{ inputs.java_version }}
           build_command: ${{ inputs.build_command }}

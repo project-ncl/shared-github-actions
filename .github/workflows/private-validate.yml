@@ -12,7 +12,7 @@ on:
 jobs:
 
   validate:
-    uses: ./.github/workflows/validate-gh-action.yml
+    uses: $/.github/workflows/validate-gh-action.yml
 
   credential-caching:
     runs-on: ubuntu-latest
